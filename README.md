@@ -86,6 +86,55 @@
 - **결과**: 서버와 같은 bash 버전·가짜 docker 격리 환경에서 실패 시나리오 21개·끊김 시점 6개가 기대대로 동작하고, 수정 전 스크립트의 결함 3개를 재현. 이후 배포 뒤 Caddy 버전·HTTP/2·재시작 자동 확인 추가 ([#1791](https://github.com/RublerubitZ/duing/pull/1791)).
 </details>
 
+**[성능 개선 · 측정값]** <sub>수치는 모두 PR 본문의 측정값</sub>
+
+| 개선 | Before → After | PR |
+|:---|:---|:---|
+| 테스트 컨테이너 재사용(`JdbcConnectionDetails`)으로 CI 테스트 빌드 단축 | 9분 06초 → **27초** (-95%, 로컬 측정) · 컨테이너 시작 260 → 1 | [#296](https://github.com/RublerubitZ/duing/pull/296) |
+| 공개 모집 조회 N+1 제거 (QueryDSL projection) | 요청당 41 → **1** 쿼리 | [#1052](https://github.com/RublerubitZ/duing/pull/1052) |
+| 시설 예약 크롤러를 전체 재작성 → 변경분만 반영 | 주기당 SQL 633 → **50** (약 1/13), 무변경 시 쓰기 0 | [#974](https://github.com/RublerubitZ/duing/pull/974) |
+| 캐시 일괄 만료 → 키별 TTL + miss 병합(Caffeine) + 만료 지터 | 동시 30요청의 DB 조회 30 → **1** | [#1084](https://github.com/RublerubitZ/duing/pull/1084), [#1106](https://github.com/RublerubitZ/duing/pull/1106) |
+| 알림 payload를 변경 감지에서 제외 | 저장 뒤 UPDATE 3 → **0** (2000명 공지 기준 SQL 절반) | [#1796](https://github.com/RublerubitZ/duing/pull/1796) |
+| 엔티티 전체 조회 → 필요한 컬럼만 projection | 행 크기 404B → **94B** (-77%) | [#977](https://github.com/RublerubitZ/duing/pull/977) |
+| 헬스체크를 DB 미포함 liveness로 분리 | 하루 DB 검증 2,880회 제거 | [#964](https://github.com/RublerubitZ/duing/pull/964) |
+
+<details>
+<summary><b>공개 API 캐시 스탬피드 — 부하 테스트에서 매분 p99가 튀던 문제</b> ([#1084](https://github.com/RublerubitZ/duing/pull/1084), [#1106](https://github.com/RublerubitZ/duing/pull/1106))</summary>
+
+- **문제**: 운영 부하 테스트에서 매분 지연이 튐 (254 RPS p99 약 190ms → 동접 1,000명 903ms → 1,500명 2.6s).
+- **원인**: 60초마다 캐시를 통째로 비워, 같은 조건의 요청이 그 순간 한꺼번에 DB로 몰림.
+- **해결**: Caffeine으로 엔트리별 TTL을 두고 같은 키의 miss는 한 번만 로드하도록 병합. *의도*: null 래핑·만료 처리를 직접 구현하는 위험 대신 검증된 라이브러리로 구현체만 교체하고, 신선도 상한 60초는 유지. 후속으로 만료 시점이 겹쳐 특정 초에 p99가 4.4배 튀는 현상을 TTL 지터(5/6~1배)로 분산.
+- **결과**: 동시 요청 30개의 DB 조회 30 → 1회. 같은 URL 동시 20요청이 SQL 3개로 끝나고, 병합을 빼면 60개로 실패하는 인수 테스트로 고정.
+</details>
+
+**[사용자 유입 · 온보딩]** <sub>가입자·방문자 수는 공개 저장소에 없어 작업 내용만 기재</sub>
+
+<details>
+<summary><b>가입 절차 단순화 — 이메일 인증 → 휴대폰 문자(MO)·QR 인증, 학번 로그인</b> ([#617](https://github.com/RublerubitZ/duing/pull/617), [#622](https://github.com/RublerubitZ/duing/pull/622), [#687](https://github.com/RublerubitZ/duing/pull/687))</summary>
+
+- **문제**: 학교 이메일로 코드를 받아 입력해야 가입할 수 있었음.
+- **해결**: 사용자가 화면의 코드를 대표번호로 문자 한 번 보내면 인증 완료(PC는 QR로 휴대폰 문자앱 실행), 로그인 ID는 학번으로 변경, 가입은 인증 → 기본 정보 2단계로 분리. *의도*: 발신 자체가 실기기 소유 증명이라 인증번호 입력이 필요 없고, 서비스 측 문자 발송 비용도 없음.
+- **결과**: 인증 상태 확인 호출을 세션당 약 100건 → 13건(코드 기준 산정), 인증 업체 호출을 최악 경로 14 → 9회로 절감.
+</details>
+
+<details>
+<summary><b>검색·공유 유입 — SEO, 서버 렌더링(ISR), 페이지별 공유 미리보기</b> ([#509](https://github.com/RublerubitZ/duing/pull/509), [#554](https://github.com/RublerubitZ/duing/pull/554), [#1349](https://github.com/RublerubitZ/duing/pull/1349), [#1383](https://github.com/RublerubitZ/duing/pull/1383))</summary>
+
+- **문제**: Google 검색 결과에 사이트 이름이 "두잉"이 아닌 도메인으로 노출, 카카오톡 공유 미리보기가 어느 페이지든 홈을 가리킴, 동아리 상세는 크롤러가 받는 HTML에 이름·소개가 없음.
+- **원인**: 루트 레이아웃의 og 메타 고정값이 하위 페이지까지 덮어썼고, 상세 화면이 브라우저에서만 렌더링됨.
+- **해결**: sitemap·robots, JSON-LD·canonical, og:image, 네이버 서치어드바이저 등록. 동아리 상세·소식·탐색을 서버 렌더 + 24시간 ISR로 전환하고 사이트맵에 공개 동아리 URL 추가, 루트 og 고정값 제거로 페이지별 공유 미리보기.
+- **결과**: 사이트맵 173개 URL(정적 7 + 동아리 166).
+</details>
+
+<details>
+<summary><b>동아리 단위 온보딩 — 가입 코드·초대 링크·QR, 단체 가입 요청 한도</b> ([#853](https://github.com/RublerubitZ/duing/pull/853), [#916](https://github.com/RublerubitZ/duing/pull/916), [#1112](https://github.com/RublerubitZ/duing/pull/1112), [#1743](https://github.com/RublerubitZ/duing/pull/1743))</summary>
+
+- **문제**: 외부 폼으로 뽑은 합격자나 기존 부원(약 40명 규모)을 두잉에 올리려면 가짜 모집을 만들어야 했음. 교내 Wi-Fi·가두모집 부스처럼 한 IP 뒤에 학생이 몰리면 11번째 학생부터 요청 한도에 막힘.
+- **원인**: 가입 경로가 모집 지원뿐이었고, 프록시 뒤라 IP 레이트리밋이 실제 사용자 IP가 아닌 엣지 단위로 걸림.
+- **해결**: 비로그인 상태에서도 동아리명을 보여 주고 회원가입 후 돌아오는 `/join/{code}` 랜딩, 모집과 무관한 부원 초대 링크(자동 승인·상한 150), 오프라인 단체 가입용 QR. 프록시 실IP 복원, 로그인한 요청은 사용자 단위로 한도 계산.
+- **결과**: 통합 테스트에서 같은 IP 학생 11명 모두 가입 성공(201).
+</details>
+
 ---
 
 ### 📚 설스터디 (SEOLSTUDY) : 수능 국영수 학습 코칭 플랫폼
