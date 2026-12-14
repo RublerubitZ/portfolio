@@ -99,7 +99,7 @@
 | 헬스체크를 DB 미포함 liveness로 분리 | 하루 DB 검증 2,880회 제거 | [#964](https://github.com/RublerubitZ/duing/pull/964) |
 
 <details>
-<summary><b>공개 API 캐시 스탬피드 — 부하 테스트에서 매분 p99가 튀던 문제</b> ([#1084](https://github.com/RublerubitZ/duing/pull/1084), [#1106](https://github.com/RublerubitZ/duing/pull/1106))</summary>
+<summary><b>공개 API 캐시 스탬피드 — 부하 테스트에서 매분 p99가 튀던 문제</b> (<a href="https://github.com/RublerubitZ/duing/pull/1084">#1084</a>, <a href="https://github.com/RublerubitZ/duing/pull/1106">#1106</a>)</summary>
 
 - **문제**: 운영 부하 테스트에서 매분 지연이 튐 (254 RPS p99 약 190ms → 동접 1,000명 903ms → 1,500명 2.6s).
 - **원인**: 60초마다 캐시를 통째로 비워, 같은 조건의 요청이 그 순간 한꺼번에 DB로 몰림.
@@ -110,7 +110,7 @@
 **[사용자 유입 · 온보딩]** <sub>가입자·방문자 수는 공개 저장소에 없어 작업 내용만 기재</sub>
 
 <details>
-<summary><b>가입 절차 단순화 — 이메일 인증 → 휴대폰 문자(MO)·QR 인증, 학번 로그인</b> ([#617](https://github.com/RublerubitZ/duing/pull/617), [#622](https://github.com/RublerubitZ/duing/pull/622), [#687](https://github.com/RublerubitZ/duing/pull/687))</summary>
+<summary><b>가입 절차 단순화 — 이메일 인증 → 휴대폰 문자(MO)·QR 인증, 학번 로그인</b> (<a href="https://github.com/RublerubitZ/duing/pull/617">#617</a>, <a href="https://github.com/RublerubitZ/duing/pull/622">#622</a>, <a href="https://github.com/RublerubitZ/duing/pull/687">#687</a>)</summary>
 
 - **문제**: 학교 이메일로 코드를 받아 입력해야 가입할 수 있었음.
 - **해결**: 사용자가 화면의 코드를 대표번호로 문자 한 번 보내면 인증 완료(PC는 QR로 휴대폰 문자앱 실행), 로그인 ID는 학번으로 변경, 가입은 인증 → 기본 정보 2단계로 분리. *의도*: 발신 자체가 실기기 소유 증명이라 인증번호 입력이 필요 없고, 서비스 측 문자 발송 비용도 없음.
@@ -118,7 +118,7 @@
 </details>
 
 <details>
-<summary><b>검색·공유 유입 — SEO, 서버 렌더링(ISR), 페이지별 공유 미리보기</b> ([#509](https://github.com/RublerubitZ/duing/pull/509), [#554](https://github.com/RublerubitZ/duing/pull/554), [#1349](https://github.com/RublerubitZ/duing/pull/1349), [#1383](https://github.com/RublerubitZ/duing/pull/1383))</summary>
+<summary><b>검색·공유 유입 — SEO, 서버 렌더링(ISR), 페이지별 공유 미리보기</b> (<a href="https://github.com/RublerubitZ/duing/pull/509">#509</a>, <a href="https://github.com/RublerubitZ/duing/pull/554">#554</a>, <a href="https://github.com/RublerubitZ/duing/pull/1349">#1349</a>, <a href="https://github.com/RublerubitZ/duing/pull/1383">#1383</a>)</summary>
 
 - **문제**: Google 검색 결과에 사이트 이름이 "두잉"이 아닌 도메인으로 노출, 카카오톡 공유 미리보기가 어느 페이지든 홈을 가리킴, 동아리 상세는 크롤러가 받는 HTML에 이름·소개가 없음.
 - **원인**: 루트 레이아웃의 og 메타 고정값이 하위 페이지까지 덮어썼고, 상세 화면이 브라우저에서만 렌더링됨.
@@ -127,7 +127,7 @@
 </details>
 
 <details>
-<summary><b>동아리 단위 온보딩 — 가입 코드·초대 링크·QR, 단체 가입 요청 한도</b> ([#853](https://github.com/RublerubitZ/duing/pull/853), [#916](https://github.com/RublerubitZ/duing/pull/916), [#1112](https://github.com/RublerubitZ/duing/pull/1112), [#1743](https://github.com/RublerubitZ/duing/pull/1743))</summary>
+<summary><b>동아리 단위 온보딩 — 가입 코드·초대 링크·QR, 단체 가입 요청 한도</b> (<a href="https://github.com/RublerubitZ/duing/pull/853">#853</a>, <a href="https://github.com/RublerubitZ/duing/pull/916">#916</a>, <a href="https://github.com/RublerubitZ/duing/pull/1112">#1112</a>, <a href="https://github.com/RublerubitZ/duing/pull/1743">#1743</a>)</summary>
 
 - **문제**: 외부 폼으로 뽑은 합격자나 기존 부원(약 40명 규모)을 두잉에 올리려면 가짜 모집을 만들어야 했음. 교내 Wi-Fi·가두모집 부스처럼 한 IP 뒤에 학생이 몰리면 11번째 학생부터 요청 한도에 막힘.
 - **원인**: 가입 경로가 모집 지원뿐이었고, 프록시 뒤라 IP 레이트리밋이 실제 사용자 IP가 아닌 엣지 단위로 걸림.
@@ -156,7 +156,7 @@
 **[트러블슈팅 · 개선]**
 
 <details>
-<summary><b>Railway 배포 시 Prisma 마이그레이션 실패 → 런타임 마이그레이션 + 재시도</b> ([60b4bef](https://github.com/RublerubitZ/semicolon/commit/60b4bef2314261810f090fbd1cd14bb5a6f55e35), [3d25b73](https://github.com/RublerubitZ/semicolon/commit/3d25b73e1e511efd84185573596b60b42f807e0d), [1084236](https://github.com/RublerubitZ/semicolon/commit/1084236dab068150d7b46f318b014155702cab4a))</summary>
+<summary><b>Railway 배포 시 Prisma 마이그레이션 실패 → 런타임 마이그레이션 + 재시도</b> (<a href="https://github.com/RublerubitZ/semicolon/commit/60b4bef2314261810f090fbd1cd14bb5a6f55e35">60b4bef</a>, <a href="https://github.com/RublerubitZ/semicolon/commit/3d25b73e1e511efd84185573596b60b42f807e0d">3d25b73</a>, <a href="https://github.com/RublerubitZ/semicolon/commit/1084236dab068150d7b46f318b014155702cab4a">1084236</a>)</summary>
 
 - **문제**: 빌드 단계의 `prisma migrate deploy`가 실패하고, 런타임으로 옮긴 뒤에는 Neon이 suspend 상태일 때 P1001 크래시 루프 발생.
 - **원인**: 빌드 타임에는 외부 DB에 접근할 수 없고, Neon은 깨어나는 데 시간이 걸리며, 마이그레이션은 connection pooler로 연결할 수 없음.
@@ -165,7 +165,7 @@
 </details>
 
 <details>
-<summary><b>KST 기준 날짜 통일</b> ([1bba6de](https://github.com/RublerubitZ/semicolon/commit/1bba6de8ba885ccd1e794aacd1e9ca932f7e503f), [d31cc99](https://github.com/RublerubitZ/semicolon/commit/d31cc99239a747edb5f6e5b0e056462b294ca896))</summary>
+<summary><b>KST 기준 날짜 통일</b> (<a href="https://github.com/RublerubitZ/semicolon/commit/1bba6de8ba885ccd1e794aacd1e9ca932f7e503f">1bba6de</a>, <a href="https://github.com/RublerubitZ/semicolon/commit/d31cc99239a747edb5f6e5b0e056462b294ca896">d31cc99</a>)</summary>
 
 - **문제**: 날짜(YYYY-MM-DD) 단위 과제·플래너에서 프론트와 백엔드의 날짜가 어긋남.
 - **원인**: '오늘'을 계산하는 기준이 서버 타임존에 따라 달라짐.
@@ -174,7 +174,7 @@
 </details>
 
 <details>
-<summary><b>로그인 세션 끊김 → Refresh Token 흐름 도입</b> ([d31cc99](https://github.com/RublerubitZ/semicolon/commit/d31cc99239a747edb5f6e5b0e056462b294ca896), [69bd30c](https://github.com/RublerubitZ/semicolon/commit/69bd30cdc2e0afe8bad359381d19f5dd0c127189))</summary>
+<summary><b>로그인 세션 끊김 → Refresh Token 흐름 도입</b> (<a href="https://github.com/RublerubitZ/semicolon/commit/d31cc99239a747edb5f6e5b0e056462b294ca896">d31cc99</a>, <a href="https://github.com/RublerubitZ/semicolon/commit/69bd30cdc2e0afe8bad359381d19f5dd0c127189">69bd30c</a>)</summary>
 
 - **문제**: Access Token이 만료되거나 갱신에 실패하면 바로 로그아웃됨.
 - **원인**: refresh token 흐름이 없었음.
@@ -201,7 +201,7 @@
 **[트러블슈팅 · 개선]**
 
 <details>
-<summary><b>첫 검색 요청의 모델 로딩 지연 → warmup 사전 로딩</b> ([main.py](https://github.com/RublerubitZ/Mukablorae/blob/19057b35cac920dffb2a57649c8df4d504febb71/backend/main.py#L787-L805), [App.js](https://github.com/RublerubitZ/Mukablorae/blob/19057b35cac920dffb2a57649c8df4d504febb71/frontend/src/App.js#L28-L52))</summary>
+<summary><b>첫 검색 요청의 모델 로딩 지연 → warmup 사전 로딩</b> (<a href="https://github.com/RublerubitZ/Mukablorae/blob/19057b35cac920dffb2a57649c8df4d504febb71/backend/main.py#L787-L805">main.py</a>, <a href="https://github.com/RublerubitZ/Mukablorae/blob/19057b35cac920dffb2a57649c8df4d504febb71/frontend/src/App.js#L28-L52">App.js</a>)</summary>
 
 - **문제**: KoBERT·KoBART 로딩 비용이 첫 검색 요청에 그대로 붙음.
 - **원인**: 모델을 요청 시점에 로드하는 구조.
@@ -210,7 +210,7 @@
 </details>
 
 <details>
-<summary><b>블로그 분석 비용 절감 → 규칙 판정 우선 + 조건부 OCR</b> ([main.py](https://github.com/RublerubitZ/Mukablorae/blob/19057b35cac920dffb2a57649c8df4d504febb71/backend/main.py#L269-L335))</summary>
+<summary><b>블로그 분석 비용 절감 → 규칙 판정 우선 + 조건부 OCR</b> (<a href="https://github.com/RublerubitZ/Mukablorae/blob/19057b35cac920dffb2a57649c8df4d504febb71/backend/main.py#L269-L335">main.py</a>)</summary>
 
 - **문제**: 블로그 18개마다 파싱·OCR·추론을 모두 돌리면 응답이 느림.
 - **원인**: Tesseract OCR과 BERT 추론이 CPU 집약 작업.
@@ -239,7 +239,7 @@
 **[트러블슈팅 · 개선]**
 
 <details>
-<summary><b>감정 예측→추천 2단계 호출을 서버 1회 호출로 통합 (설계 개선)</b> ([b5e2366](https://github.com/RublerubitZ/KOCBF/commit/b5e2366e4700eb543285b32d8bc51fca990a4e4c))</summary>
+<summary><b>감정 예측→추천 2단계 호출을 서버 1회 호출로 통합 (설계 개선)</b> (<a href="https://github.com/RublerubitZ/KOCBF/commit/b5e2366e4700eb543285b32d8bc51fca990a4e4c">b5e2366</a>)</summary>
 
 - **문제**: 초기 `/predict-emotion`은 감정만 반환해 클라이언트가 추천을 따로 요청해야 함.
 - **원인**: 추천의 유일한 입력이 감정 라벨인데 두 단계가 분리돼 있었음.
@@ -248,7 +248,7 @@
 </details>
 
 <details>
-<summary><b>산출물 형식이 다른 세 모델을 FastAPI 서버 하나에서 서빙</b> ([f046af1](https://github.com/RublerubitZ/KOCBF/commit/f046af1d153698e9c1a7bedc9e20a23ab9ee6d60), [70d058f](https://github.com/RublerubitZ/capstone_ers/commit/70d058f0d2080ac72c2a35221ca40aa993c5765a))</summary>
+<summary><b>산출물 형식이 다른 세 모델을 FastAPI 서버 하나에서 서빙</b> (<a href="https://github.com/RublerubitZ/KOCBF/commit/f046af1d153698e9c1a7bedc9e20a23ab9ee6d60">f046af1</a>, <a href="https://github.com/RublerubitZ/capstone_ers/commit/70d058f0d2080ac72c2a35221ca40aa993c5765a">70d058f</a>)</summary>
 
 - **문제**: KoBERT(state_dict), CBF(벡터라이저·행렬 pickle), NCF(별도 모듈)가 따로 개발됨.
 - **원인**: 모델마다 산출물 형식이 다름.
